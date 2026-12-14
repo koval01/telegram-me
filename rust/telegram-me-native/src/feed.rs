@@ -233,8 +233,7 @@ fn candidate(channel: &str, subscribers: u64, post_id: u64, post: &RawObject<'_>
     let text = content
         .text
         .and_then(|Object(text)| text.string)
-        .map(Cow::into_owned)
-        .unwrap_or_default();
+        .map_or_default(Cow::into_owned);
 
     Candidate {
         channel: channel.to_owned(),

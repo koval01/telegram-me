@@ -46,8 +46,7 @@ pub fn parse_channel_page(html: &str, simplified: bool) -> Option<Parsed> {
     let mut skipped = Vec::new();
     let posts = doc
         .section("body")
-        .map(|body| parse_posts(&doc, body, simplified, &mut skipped))
-        .unwrap_or_default();
+        .map_or_default(|body| parse_posts(&doc, body, simplified, &mut skipped));
     Some(Parsed {
         value: object! {
             "channel" => channel,
@@ -65,9 +64,7 @@ pub fn parse_more_page(html: &str, simplified: bool) -> Parsed {
     let body = doc.section("body");
     let meta = object! {"offset" => Value::Object(offsets(body, true))};
     let mut skipped = Vec::new();
-    let posts = body
-        .map(|body| parse_posts(&doc, body, simplified, &mut skipped))
-        .unwrap_or_default();
+    let posts = body.map_or_default(|body| parse_posts(&doc, body, simplified, &mut skipped));
     Parsed {
         value: object! {"posts" => posts, "meta" => meta},
         skipped,
@@ -99,11 +96,7 @@ pub fn parse_preview_page(html: &str) -> Option<Value> {
     channel.insert("title".into(), Value::from(text(title)));
     channel.insert(
         "subscribers".into(),
-        Value::from(
-            first(page, css!(".tgme_page_extra"))
-                .map(text)
-                .unwrap_or_default(),
-        ),
+        Value::from(first(page, css!(".tgme_page_extra")).map_or_default(text)),
     );
     channel.insert(
         "is_verified".into(),

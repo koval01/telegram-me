@@ -6,7 +6,7 @@ edition = "2024"
 # value makes the MSRV-aware resolver (and Dependabot) hold back releases that
 # need a newer compiler, security fixes included: ctutils 0.4.4
 # (RUSTSEC-2026-0385) needs 1.87.
-rust-version = "1.99"
+rust-version = "1.100"
 description = "Native core of TelegramMe: t.me page parsing, feed ranking, the in-process cache and the peer layer"
 license = "Apache-2.0"
 publish = false

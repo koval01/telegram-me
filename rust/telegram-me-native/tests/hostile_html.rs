@@ -72,7 +72,6 @@ fn parse_all(html: &str) {
 }
 
 /// Runs `parse_all` and reports the input (saved under target/) on a panic.
-#[expect(clippy::panic, reason = "fails the calling test, with the saved input")]
 fn check(label: &str, html: &str) {
     if catch_unwind(AssertUnwindSafe(|| parse_all(html))).is_err() {
         let dir = Path::new(env!("CARGO_TARGET_TMPDIR"));

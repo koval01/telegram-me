@@ -12,8 +12,8 @@ install: ## Install dependencies and git hooks
 
 # The checks' own binaries, at the versions CI pins (.github/workflows/ci.yml).
 # typos, zizmor, vulture and import-linter come with `uv sync` (uv.lock).
-CARGO_DENY_VERSION = 0.20.2
-CARGO_MACHETE_VERSION = 0.9.2
+CARGO_DENY_VERSION = 0.22.3
+CARGO_MACHETE_VERSION = 0.10.1
 
 tools: ## Install cargo-deny and cargo-machete; gitleaks, hadolint and trivy from Homebrew
 	cargo install --locked cargo-deny@$(CARGO_DENY_VERSION) cargo-machete@$(CARGO_MACHETE_VERSION)

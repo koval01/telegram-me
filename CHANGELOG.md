@@ -15,6 +15,12 @@ All notable changes to this project are documented here. The format follows
   zensical 0.1.5), both Cargo locks, uv 0.13.13 in CI and the image, trivy
   0.76.2 in CI, the `python:3.14-slim-trixie` digest and the pinned GitHub
   Actions. The API contract is unchanged.
+- Rust 1.100 (1.100.1) in CI, nightly and the image (`rust-version` follows),
+  with the code changes its clippy asks for: `Option::map_or_default`
+  instead of `map(…).unwrap_or_default()`, and the extension's module
+  function is no longer named with a leading underscore (the module is
+  still `telegram_me_native._native`). Check tools updated: cargo-deny
+  0.22.3, cargo-machete 0.10.1 and hadolint 2.16.1.
 
 ### Security
 

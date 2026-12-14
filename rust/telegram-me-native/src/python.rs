@@ -910,8 +910,8 @@ impl PyPeerNode {
 }
 
 /// The extension module.
-#[pymodule]
-fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pymodule(name = "_native")]
+fn native_module(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add("__version__", env!("CARGO_PKG_VERSION"))?;
     module.add_class::<PyRankOptions>()?;
     module.add_class::<PyLocalCache>()?;

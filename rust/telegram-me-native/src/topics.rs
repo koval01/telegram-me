@@ -86,8 +86,7 @@ impl Corpus {
                 forms
                     .into_iter()
                     .max_by(|(wa, ca), (wb, cb)| ca.cmp(cb).then_with(|| wb.cmp(wa)))
-                    .map(|(word, _)| word)
-                    .unwrap_or_default()
+                    .map_or_default(|(word, _)| word)
             })
             .collect();
 
