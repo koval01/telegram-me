@@ -1,14 +1,14 @@
 # syntax=docker/dockerfile:1.10
 # Base images are pinned by digest as well as tag: a tag can be moved, a
 # digest cannot. Dependabot (docker) updates both together.
-FROM ghcr.io/astral-sh/uv:0.13.8@sha256:5cc1805e2426484abca4ad46ea783bab281fdb225fd82d8ce6d66a81254bac85 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af AS uv
 FROM rust:1.99-slim-trixie@sha256:f6c4a35d21dbb3c89d7a8d056c193e94fc09037f2b58dd858b09c39a47dd02d7 AS rust
 
 # ---------------------------------------------------------------------------
 # Build: locked Python dependencies, then the native Rust extension, then the
 # project. Each step is its own layer: Python-only changes do not recompile Rust.
 # ---------------------------------------------------------------------------
-FROM python:3.14-slim-trixie@sha256:9aaa474097d094040649f2162a627c0049b408f52138d980916788d80f04802f AS build
+FROM python:3.14-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e AS build
 COPY --from=uv /uv /usr/local/bin/uv
 COPY --from=rust /usr/local/cargo /usr/local/cargo
 COPY --from=rust /usr/local/rustup /usr/local/rustup
@@ -54,7 +54,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # under (scripts/build_docs.py). Its own stage: no Rust, and a docs change
 # rebuilds only this.
 # ---------------------------------------------------------------------------
-FROM python:3.14-slim-trixie@sha256:9aaa474097d094040649f2162a627c0049b408f52138d980916788d80f04802f AS docs
+FROM python:3.14-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e AS docs
 COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never \
@@ -77,7 +77,7 @@ RUN python scripts/build_docs.py --out site-instance
 # Runtime: only the virtualenv, the docs, an unprivileged user and no build
 # tooling.
 # ---------------------------------------------------------------------------
-FROM python:3.14-slim-trixie@sha256:9aaa474097d094040649f2162a627c0049b408f52138d980916788d80f04802f AS runtime
+FROM python:3.14-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e AS runtime
 
 ARG VERSION=dev
 ARG REVISION=unknown
