@@ -95,6 +95,16 @@ LABEL org.opencontainers.image.title="telegram-me" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}"
 
+# The base's pip, setuptools and wheel serve the system Python, and the app
+# runs from its own virtualenv. Scanners still report what they carry (pip
+# vendors setuptools 70.3.0), so they go; the base has no shell, the script
+# runs on its Python. Root for this step only: the app's USER comes below.
+USER 0
+RUN --mount=type=bind,source=scripts/remove_debian_packages.py,target=/tmp/remove_debian_packages.py \
+    ["/usr/bin/python3.14", "-I", "-B", "/tmp/remove_debian_packages.py", \
+     "python3-pip", "python3-pip-whl", "python3-setuptools", "python3-setuptools-whl", \
+     "python3-wheel", "python3-wheel-whl"]
+
 COPY --from=build --chown=root:root /app/.venv /app/.venv
 COPY --from=docs --chown=root:root /src/site-instance /app/docs
 
