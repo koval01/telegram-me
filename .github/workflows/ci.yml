@@ -19,8 +19,11 @@ on:
 permissions:
   contents: read
 
+# github.workflow is the caller's name when Release runs this, so its copy
+# gets a group of its own. Sharing one with the push run on main left
+# Release's copy pending, and the next merge's run cancelled it.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
