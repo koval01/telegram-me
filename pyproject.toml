@@ -21,7 +21,7 @@ dependencies = [
     "redis[hiredis]>=8.1.0",
     "telegram-me-native",
     "granian[pname,uvloop]>=2.8.5",
-    "strawberry-graphql>=0.336.2",
+    "strawberry-graphql>=0.345.3",
 ]
 
 [project.scripts]
@@ -35,7 +35,7 @@ Changelog = "https://github.com/koval01/telegram-me/blob/main/CHANGELOG.md"
 dev = [
     "fakeredis[lua]>=2.40.0",
     "granian[reload]>=2.8.5",
-    "httpx2>=2.16.0",
+    "httpx2>=2.18.1",
     "hypothesis>=6.170.9",
     "import-linter>=2.15",
     "mypy>=2.4.0",
@@ -55,7 +55,7 @@ docs = [
 # Black-box tests of the built image (tests/integration): they
 # only talk HTTP and Docker, so they run without building the project.
 integration = [
-    "httpx2>=2.16.0",
+    "httpx2>=2.18.1",
     "pytest>=9.1.1",
     "pytest-asyncio>=1.4.0",
 ]
