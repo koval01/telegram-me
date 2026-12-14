@@ -20,8 +20,11 @@ permissions:
   contents: read
   pull-requests: read
 
+# github.workflow is the caller's name when Release runs this, so Release's
+# copy never shares a group with a run of its own (see ci.yml, where that
+# got Release runs cancelled).
 concurrency:
-  group: guards-${{ github.ref }}
+  group: guards-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:

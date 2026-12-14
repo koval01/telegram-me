@@ -22,6 +22,15 @@ All notable changes to this project are documented here. The format follows
   still `telegram_me_native._native`). Check tools updated: cargo-deny
   0.22.3, cargo-machete 0.10.1 and hadolint 2.16.1.
 
+### Fixed
+
+- Two merges to `main` close together no longer cancel the first one's
+  Release run. The CI that Release calls shared its concurrency group with
+  the CI run on the push itself. It waited behind that run, and the next
+  merge's CI run cancelled it while it was still pending, so that merge
+  published no image (`sha-…` was missing; `latest` came with the next
+  run). The called copies of CI and Guards now get a group of their own.
+
 ### Security
 
 - `serde_json` 1.0.157 fixes RUSTSEC-2026-0649, -0650 and -0659, `url`
