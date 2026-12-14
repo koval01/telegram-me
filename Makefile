@@ -84,7 +84,7 @@ IT_ENV = UV_PROJECT_ENVIRONMENT=.venv-integration TME_TEST_IMAGE=$${TME_TEST_IMA
 integration: ## The image as two servers with Valkey (TME_PREVIOUS_IMAGE: rolling upgrade too)
 	$(IT_ENV) uv run --only-group integration pytest --confcutdir tests/integration tests/integration
 
-docker: ## Build the Docker image as telegram-me:dev
+docker: ## Build the Docker image as telegram-me:dev (once: docker login dhi.io)
 	docker build -t telegram-me:dev .
 
 up: ## Start API + Valkey from this checkout (PRESET=standard|full|minimal)

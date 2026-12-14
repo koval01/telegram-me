@@ -33,12 +33,17 @@ docker run -d --name telegram-me \
 
 ## Что внутри { #what-is-inside }
 
-- Python 3.14 на Debian (slim), зафиксированные зависимости в `/app/.venv` и
-  больше ничего — ни компиляторов, ни curl, ни pip.
+- Python 3.14 на [Docker Hardened Image](https://docs.docker.com/dhi/)
+  (`dhi.io/python:3.14-debian13`, Debian 13) и зафиксированные зависимости в
+  `/app/.venv`, больше ничего: ни shell, ни пакетного менеджера, ни
+  компиляторов, ни curl, ни pip. `docker exec … sh` не работает; используйте
+  `docker debug` (Docker Desktop) или логи.
+- `latest` пересобирается каждую неделю на актуальном базовом образе, так что
+  исправления безопасности Debian попадают в него без нового релиза.
 - Эта документация в `/app/docs`, собранная для `/docs/` и отдаваемая
   приложением ([`DOCS_SITE_DIR`](../configuration.md#docs_site_dir)), около
   8 МБ.
-- Работает от непривилегированного пользователя `app`, заданного числом
+- Работает от непривилегированного пользователя, заданного числом
   (`USER 10001:10001`), чтобы среда выполнения могла проверить, что это не
   root.
 - `ENTRYPOINT ["telegram-me"]`, `CMD ["serve"]`: сервер — это PID 1 и
@@ -78,8 +83,8 @@ Redis он держит только записи за последние `MEMOR
 ## Сборка { #building }
 
 ```bash
+docker login dhi.io      # один раз: базовым образам нужна (бесплатная) учётная запись Docker Hub
 docker build -t telegram-me:dev .
-docker build --build-arg PYTHON_VERSION=3.13 -t telegram-me:py313 .
 ```
 
 Сборка использует кэш-монтирования BuildKit для uv; зависимости вынесены в

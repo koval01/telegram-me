@@ -1,4 +1,14 @@
 version: 2
+# The image's Python comes from Docker Hardened Images (dhi.io), which needs a
+# Docker Hub login: the Dependabot secrets DOCKER_USERNAME and DOCKER_PASSWORD
+# (a Docker Hub access token).
+registries:
+  dhi:
+    type: docker-registry
+    url: dhi.io
+    username: ${{secrets.DOCKER_USERNAME}}
+    password: ${{secrets.DOCKER_PASSWORD}}
+
 # A release waits a week before Dependabot proposes it, so a compromised
 # version is usually yanked before it reaches a pull request. Security
 # updates do not wait.
@@ -36,6 +46,7 @@ updates:
 
   - package-ecosystem: docker
     directory: /
+    registries: [dhi]
     schedule:
       interval: weekly
     cooldown:

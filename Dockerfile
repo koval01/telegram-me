@@ -1,6 +1,12 @@
 # syntax=docker/dockerfile:1.10
 # Base images are pinned by digest as well as tag: a tag can be moved, a
-# digest cannot. Dependabot (docker) updates both together.
+# digest cannot. Dependabot (docker) updates both together; the weekly
+# Release run refreshes the dhi.io digests itself (see release.yml).
+#
+# Python comes from Docker Hardened Images (dhi.io; free, but pulling needs
+# `docker login dhi.io` with a Docker Hub account). The build and docs stages
+# use the -dev variant (shell, apt); the runtime has neither. Both put Python
+# in /usr, so the virtualenv built here runs unchanged in the runtime.
 FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af AS uv
 FROM rust:1.100-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578 AS rust
 
@@ -8,7 +14,7 @@ FROM rust:1.100-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288a
 # Build: locked Python dependencies, then the native Rust extension, then the
 # project. Each step is its own layer: Python-only changes do not recompile Rust.
 # ---------------------------------------------------------------------------
-FROM python:3.14-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e AS build
+FROM dhi.io/python:3.14-debian13-dev@sha256:6c2af1353f6bd40ca3f1fb07edd7bf95ce2c2bdaa87ea4de5cff61a9cd4d6c23 AS build
 COPY --from=uv /uv /usr/local/bin/uv
 COPY --from=rust /usr/local/cargo /usr/local/cargo
 COPY --from=rust /usr/local/rustup /usr/local/rustup
@@ -54,7 +60,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # under (scripts/build_docs.py). Its own stage: no Rust, and a docs change
 # rebuilds only this.
 # ---------------------------------------------------------------------------
-FROM python:3.14-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e AS docs
+FROM dhi.io/python:3.14-debian13-dev@sha256:6c2af1353f6bd40ca3f1fb07edd7bf95ce2c2bdaa87ea4de5cff61a9cd4d6c23 AS docs
 COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never \
@@ -74,10 +80,11 @@ COPY scripts/build_docs.py ./scripts/
 RUN python scripts/build_docs.py --out site-instance
 
 # ---------------------------------------------------------------------------
-# Runtime: only the virtualenv, the docs, an unprivileged user and no build
-# tooling.
+# Runtime: the virtualenv, the docs and an unprivileged user on a hardened
+# Python image: no shell, no package manager, no perl or util-linux, so
+# nothing here can run a RUN step. Security fixes arrive as new base digests.
 # ---------------------------------------------------------------------------
-FROM python:3.14-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e AS runtime
+FROM dhi.io/python:3.14-debian13@sha256:b1b0ac67beb776b470bbd163b2b686753f0ebeefe395f29aaed584fb1c270659 AS runtime
 
 ARG VERSION=dev
 ARG REVISION=unknown
@@ -87,18 +94,6 @@ LABEL org.opencontainers.image.title="telegram-me" \
       org.opencontainers.image.licenses="Apache-2.0" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}"
-
-# Debian security fixes land before the base image is rebuilt (zlib
-# CVE-2026-76844 and CVE-2026-85091 did), so take them at build time.
-# The base image's pip (with the copies of urllib3, msgpack and setuptools
-# it vendors) is never used here: the app runs from its own virtualenv.
-RUN apt-get update \
-    && apt-get upgrade --yes --no-install-recommends \
-    && rm -rf /var/lib/apt/lists/* \
-    && groupadd --system --gid 10001 app \
-    && useradd --system --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app \
-    && python -m pip uninstall --yes --no-cache-dir pip \
-    && rm -rf /usr/local/lib/python*/ensurepip
 
 COPY --from=build --chown=root:root /app/.venv /app/.venv
 COPY --from=docs --chown=root:root /src/site-instance /app/docs
@@ -111,7 +106,8 @@ ENV PATH="/app/.venv/bin:${PATH}" \
 
 WORKDIR /app
 # Numeric, so the runtime can tell it is not root without /etc/passwd
-# (Kubernetes runAsNonRoot).
+# (Kubernetes runAsNonRoot). The same uid as before the hardened base, so
+# volumes and policies written for it keep working.
 USER 10001:10001
 EXPOSE 3000
 

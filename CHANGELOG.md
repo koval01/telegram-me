@@ -30,6 +30,24 @@ All notable changes to this project are documented here. The format follows
   by 1.0.230.
 - `filelock` 4.3.3 (a development dependency, under pre-commit) fixes the
   advisories Dependabot and OSV reported for 4.2.10.
+- The image runs on a Docker Hardened Image,
+  `dhi.io/python:3.14-debian13` (Debian 13, Python 3.14), instead of
+  `python:3.14-slim-trixie`. It has no shell, no package manager, and no
+  perl, util-linux, mount, login or systemd libraries. That leaves 41 system
+  packages instead of about 90, and trivy reports 16 high vulnerabilities
+  without a Debian fix instead of 47. The build and docs stages use the
+  `-dev` variant, so the virtualenv is built against the same Python
+  (`/usr/bin/python3.14`) it runs on. It still runs as uid 10001, now
+  without a named user (`app` is gone). `docker exec … sh` no longer works;
+  use `docker debug` or the logs. Building the image needs
+  `docker login dhi.io` (a free Docker Hub account), and so do CI and
+  Dependabot, with the existing Docker Hub secrets.
+- `latest` is rebuilt every Monday on the current digests of the hardened
+  base images, so their security fixes reach users without waiting for a
+  merge. The image published on 2026-11-15 had gone a month without a
+  rebuild, and missed the glibc, OpenSSL and zstd fixes Debian released in
+  that time. Only `latest` moves: the `sha-…` and version tags keep their
+  images.
 
 ## [2.2.2] - 2026-11-14
 

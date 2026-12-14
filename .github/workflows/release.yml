@@ -4,6 +4,13 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+  # Weekly: `latest` is rebuilt from main on the current hardened base images
+  # (dhi.io), so their security fixes reach users without waiting for a merge.
+  # Only `latest` moves; `sha-…` and version tags keep pointing at what they
+  # were built as.
+  schedule:
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,6 +22,10 @@ concurrency:
 jobs:
   ci:
     uses: ./.github/workflows/ci.yml
+    secrets:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+      DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
 
   guards:
     uses: ./.github/workflows/guards.yml
@@ -33,12 +44,50 @@ jobs:
       contents: read
     outputs:
       sha_tag: ${{ steps.vars.outputs.sha_tag }}
+      check_tag: ${{ steps.vars.outputs.check_tag }}
       version: ${{ steps.meta.outputs.version }}
       labels: ${{ steps.meta.outputs.labels }}
       json: ${{ steps.meta.outputs.json }}
+      bases: ${{ steps.bases.outputs.bases }}
     steps:
       - id: vars
-        run: echo "sha_tag=sha-${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          echo "sha_tag=sha-${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+          # A scheduled (or manual) rebuild publishes only `latest`, from main.
+          if [ "$EVENT" = workflow_dispatch ] && [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::Run the rebuild on main: it publishes \`latest\`"
+            exit 1
+          fi
+          if [ "$EVENT" = schedule ] || [ "$EVENT" = workflow_dispatch ]; then
+            echo "check_tag=latest" >> "$GITHUB_OUTPUT"
+          else
+            echo "check_tag=sha-${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        with:
+          persist-credentials: false
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        with:
+          registry: dhi.io
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN || secrets.DOCKER_PASSWORD }}
+      # Resolved once here, so both platforms build on the same digests.
+      - id: bases
+        name: Current digests of the hardened base images
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          pins=()
+          while read -r pinned; do
+            ref="${pinned%@*}"
+            digest="$(docker buildx imagetools inspect "$ref" --format '{{json .Manifest}}' | jq -r .digest)"
+            pins+=("$pinned=$ref@$digest")
+            echo "- \`$ref@$digest\`" >> "$GITHUB_STEP_SUMMARY"
+          done < <(grep -oE 'dhi\.io/[^@ ]+@sha256:[0-9a-f]{64}' Dockerfile | sort -u)
+          echo "bases=${pins[*]}" >> "$GITHUB_OUTPUT"
       - id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
@@ -47,7 +96,7 @@ jobs:
             docker.io/koval01/telegram-me
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
-            type=raw,value=${{ steps.vars.outputs.sha_tag }}
+            type=raw,value=${{ steps.vars.outputs.sha_tag }},enable=${{ steps.vars.outputs.check_tag != 'latest' }}
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=semver,pattern={{major}}
@@ -87,6 +136,20 @@ jobs:
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN || secrets.DOCKER_PASSWORD }}
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: dhi.io
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN || secrets.DOCKER_PASSWORD }}
+      - name: Use the current hardened base images
+        if: needs.meta.outputs.bases != ''
+        env:
+          BASES: ${{ needs.meta.outputs.bases }}
+        run: |
+          for pair in $BASES; do
+            sed -i "s|${pair%%=*}|${pair#*=}|" Dockerfile
+          done
+          grep -n '^FROM' Dockerfile
       - id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -152,7 +215,7 @@ jobs:
         working-directory: ${{ runner.temp }}/digests
         env:
           METADATA: ${{ needs.meta.outputs.json }}
-          SHA_TAG: ${{ needs.meta.outputs.sha_tag }}
+          SHA_TAG: ${{ needs.meta.outputs.check_tag }}
           GHCR_IMAGE: ghcr.io/${{ github.repository }}
           HUB_IMAGE: docker.io/koval01/telegram-me
         run: |

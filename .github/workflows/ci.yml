@@ -5,6 +5,16 @@ on:
   push:
     branches: [main]
   workflow_call:
+    # The image's Python comes from dhi.io, which needs a Docker Hub login
+    # (Release passes these on). Pull requests from forks get no secrets,
+    # so their image build fails at the login.
+    secrets:
+      DOCKER_USERNAME:
+        required: false
+      DOCKERHUB_TOKEN:
+        required: false
+      DOCKER_PASSWORD:
+        required: false
 
 permissions:
   contents: read
@@ -187,6 +197,13 @@ jobs:
         with:
           persist-credentials: false
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      # Docker Hardened Images: free, behind a Docker Hub login. Dependabot's
+      # pull requests read the same names from its own secrets.
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: dhi.io
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN || secrets.DOCKER_PASSWORD }}
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
