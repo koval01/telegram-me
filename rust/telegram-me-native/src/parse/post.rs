@@ -138,7 +138,7 @@ fn inline_buttons(message: ElementRef<'_>) -> Value {
     )
     .into_iter()
     .map(|button| {
-        let title = first(button, css!("span")).map(text).unwrap_or_default();
+        let title = first(button, css!("span")).map_or_default(text);
         object! {"title" => title, "url" => opt_str(attr(button, "href"))}
     })
     .collect();

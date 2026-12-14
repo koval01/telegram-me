@@ -24,7 +24,7 @@ concurrency:
 
 env:
   UV_VERSION: "0.13.13"
-  RUST_VERSION: "1.99"
+  RUST_VERSION: "1.100"
   FORCE_COLOR: "1"
   CARGO_TERM_COLOR: always
 
