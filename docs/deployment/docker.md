@@ -33,12 +33,17 @@ with all of them.
 
 ## What is inside
 
-- Python 3.14 on Debian (slim), the locked dependencies in `/app/.venv`,
-  nothing else — no compilers, no curl, no pip.
+- Python 3.14 on a [Docker Hardened Image](https://docs.docker.com/dhi/)
+  (`dhi.io/python:3.14-debian13`, Debian 13) and the locked dependencies in
+  `/app/.venv`, nothing else: no shell, no package manager, no compilers,
+  no curl, no pip. `docker exec … sh` does not work; use `docker debug`
+  (Docker Desktop) or read the logs.
+- `latest` is rebuilt every week on the current base image, so Debian's
+  security fixes reach it without a new release.
 - This documentation in `/app/docs`, built for `/docs/` and served by the
   app ([`DOCS_SITE_DIR`](../configuration.md#docs_site_dir)), about 8 MB.
-- Runs as the unprivileged user `app`, set by number (`USER 10001:10001`), so
-  a runtime can verify it is not root.
+- Runs as an unprivileged user, set by number (`USER 10001:10001`), so a
+  runtime can verify it is not root.
 - `ENTRYPOINT ["telegram-me"]`, `CMD ["serve"]`: the server is PID 1 and gets
   `SIGTERM` directly, so `docker stop` finishes in well under a second after
   in-flight requests complete.
@@ -74,8 +79,8 @@ net. `WEB_CONCURRENCY` defaults to the CPUs available to the container (max
 ## Building
 
 ```bash
+docker login dhi.io      # once: the base images need a (free) Docker Hub account
 docker build -t telegram-me:dev .
-docker build --build-arg PYTHON_VERSION=3.13 -t telegram-me:py313 .
 ```
 
 The build uses BuildKit cache mounts for uv; dependencies are a separate layer,
