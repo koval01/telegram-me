@@ -6,6 +6,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Dependencies updated within their current major versions, holding back
+  releases younger than seven days as Dependabot's cooldown does (security
+  fixes excepted): the Python lock (among them FastAPI 0.165, Strawberry
+  0.345, pydantic 2.14.4, granian 2.8.10, redis 8.2, pyreqwest 0.16,
+  zensical 0.1.5), both Cargo locks, uv 0.13.13 in CI and the image, trivy
+  0.76.2 in CI, the `python:3.14-slim-trixie` digest and the pinned GitHub
+  Actions. The API contract is unchanged.
+
+### Security
+
+- `serde_json` 1.0.157 fixes RUSTSEC-2026-0649, -0650 and -0659, `url`
+  2.5.9 fixes RUSTSEC-2026-0592 and `cookie` 0.18.3 fixes RUSTSEC-2026-0594
+  (GHSA-8wcq-xq25-7fhm); `serde` 1.0.229, which was yanked, is replaced
+  by 1.0.230.
+- `filelock` 4.3.3 (a development dependency, under pre-commit) fixes the
+  advisories Dependabot and OSV reported for 4.2.10.
+
 ## [2.2.2] - 2026-11-14
 
 There is no public instance any more: the demo at `tme.koval-dev.org` is
