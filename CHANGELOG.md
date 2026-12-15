@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Security
+
+- The image no longer carries the hardened base's pip, setuptools and wheel.
+  The app runs from its own virtualenv and never used them, but pip vendors
+  setuptools 70.3.0 and lists it in its SBOM, so Docker Scout reported three
+  setuptools CVEs against 2.2.3 (none reachable: the code they concern is not
+  in pip). The documentation already promised an image without pip.
+
 ## [2.2.3] - 2026-12-14
 
 The image now runs on a Docker Hardened Image, and `latest` is rebuilt every
