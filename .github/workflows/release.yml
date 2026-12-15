@@ -48,7 +48,10 @@ jobs:
       version: ${{ steps.meta.outputs.version }}
       labels: ${{ steps.meta.outputs.labels }}
       json: ${{ steps.meta.outputs.json }}
-      bases: ${{ steps.bases.outputs.bases }}
+    # No secrets in this job: GitHub drops a job output that contains a
+    # secret's value, and DOCKER_USERNAME is the owner in docker.io/koval01/…,
+    # which these outputs carry. (The Release runs of f4e962d lost `json` and
+    # `labels` that way and pushed no tags.)
     steps:
       - id: vars
         env:
@@ -65,6 +68,30 @@ jobs:
           else
             echo "check_tag=sha-${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
           fi
+      - id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: |
+            ghcr.io/${{ github.repository }}
+            docker.io/koval01/telegram-me
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=${{ steps.vars.outputs.sha_tag }},enable=${{ steps.vars.outputs.check_tag != 'latest' }}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{major}}
+
+  # The dhi.io login needs secrets, so it lives here and not in `meta` (see
+  # there). Runs on every event, so `build` never waits on a skipped job; the
+  # output is empty except on the weekly (or manual) rebuild.
+  bases:
+    name: Hardened base images
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      bases: ${{ steps.bases.outputs.bases }}
+    steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         with:
@@ -88,23 +115,11 @@ jobs:
             echo "- \`$ref@$digest\`" >> "$GITHUB_STEP_SUMMARY"
           done < <(grep -oE 'dhi\.io/[^@ ]+@sha256:[0-9a-f]{64}' Dockerfile | sort -u)
           echo "bases=${pins[*]}" >> "$GITHUB_OUTPUT"
-      - id: meta
-        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
-        with:
-          images: |
-            ghcr.io/${{ github.repository }}
-            docker.io/koval01/telegram-me
-          tags: |
-            type=raw,value=latest,enable={{is_default_branch}}
-            type=raw,value=${{ steps.vars.outputs.sha_tag }},enable=${{ steps.vars.outputs.check_tag != 'latest' }}
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=semver,pattern={{major}}
 
   build:
     name: Build ${{ matrix.platform }}
     runs-on: ${{ matrix.runner }}
-    needs: [ci, guards, meta]
+    needs: [ci, guards, meta, bases]
     permissions:
       contents: read
       packages: write
@@ -142,9 +157,9 @@ jobs:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN || secrets.DOCKER_PASSWORD }}
       - name: Use the current hardened base images
-        if: needs.meta.outputs.bases != ''
+        if: needs.bases.outputs.bases != ''
         env:
-          BASES: ${{ needs.meta.outputs.bases }}
+          BASES: ${{ needs.bases.outputs.bases }}
         run: |
           for pair in $BASES; do
             sed -i "s|${pair%%=*}|${pair#*=}|" Dockerfile

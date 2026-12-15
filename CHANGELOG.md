@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.2.3] - 2026-12-14
+
+The image now runs on a Docker Hardened Image, and `latest` is rebuilt every
+week on its current digests. The base has no shell, no package manager, and no
+perl or util-linux, and the weekly rebuild brings in its security fixes without
+waiting for a merge. Dependencies are updated and the RustSec, `cookie` and
+`filelock` advisories are fixed. Rust moves to 1.100. A Release run is no longer
+cancelled when two merges land close together. The `/v1` and GraphQL contracts
+and the settings are unchanged; `docker exec … sh` into the container no
+longer works.
+
 ### Changed
 
 - Dependencies updated within their current major versions, holding back
@@ -21,6 +32,15 @@ All notable changes to this project are documented here. The format follows
   function is no longer named with a leading underscore (the module is
   still `telegram_me_native._native`). Check tools updated: cargo-deny
   0.22.3, cargo-machete 0.10.1 and hadolint 2.16.1.
+
+### Fixed
+
+- Two merges to `main` close together no longer cancel the first one's
+  Release run. The CI that Release calls shared its concurrency group with
+  the CI run on the push itself. It waited behind that run, and the next
+  merge's CI run cancelled it while it was still pending, so that merge
+  published no image (`sha-…` was missing; `latest` came with the next
+  run). The called copies of CI and Guards now get a group of their own.
 
 ### Security
 
@@ -539,7 +559,8 @@ working; see the upgrade guide for the few behaviour changes.
 
 Last release of the 1.x line.
 
-[Unreleased]: https://github.com/koval01/telegram-me/compare/v2.2.2...HEAD
+[Unreleased]: https://github.com/koval01/telegram-me/compare/v2.2.3...HEAD
+[2.2.3]: https://github.com/koval01/telegram-me/compare/v2.2.2...v2.2.3
 [2.2.2]: https://github.com/koval01/telegram-me/compare/v2.2.1...v2.2.2
 [2.2.1]: https://github.com/koval01/telegram-me/compare/v2.2.0...v2.2.1
 [2.2.0]: https://github.com/koval01/telegram-me/compare/v2.1.0...v2.2.0
