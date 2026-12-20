@@ -33,8 +33,8 @@ pensada para funcionar con todas ellas.
 
 ## Qué hay dentro { #what-is-inside }
 
-- Python 3.14 sobre una [Docker Hardened Image](https://docs.docker.com/dhi/)
-  (`dhi.io/python:3.14-debian13`, Debian 13) y las dependencias fijadas en
+- Python 3.15 sobre una [Docker Hardened Image](https://docs.docker.com/dhi/)
+  (`dhi.io/python:3.15-debian13`, Debian 13) y las dependencias fijadas en
   `/app/.venv`, nada más: ni shell, ni gestor de paquetes, ni compiladores,
   ni curl, ni pip. `docker exec … sh` no funciona; use `docker debug`
   (Docker Desktop) o lea los logs.

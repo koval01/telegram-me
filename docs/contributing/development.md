@@ -12,7 +12,7 @@ Set up the project as described in
    and review `git diff tests/snapshots` (see [Testing](testing.md)).
 5. Add an entry under **Unreleased** in `CHANGELOG.md` for user-visible
    changes.
-6. Open a pull request. CI runs lint, mypy, the tests on Python 3.13 and 3.14,
+6. Open a pull request. CI runs lint, mypy, the tests on Python 3.13, 3.14 and 3.15,
    builds the image and smoke-tests it against live t.me.
 
 ## Code style

@@ -252,7 +252,7 @@ settings. Nothing is switched off for a whole file to make a check pass.
 |---|---|---|---|
 | CI: Rust | every push | ~3 min | fmt, clippy, cargo-deny and cargo-machete (+15 s), Rust tests (hostile HTML), Rust coverage floor |
 | CI: Lint & types | every push | ~4 min | ruff, mypy, import-linter, vulture, `uv audit`, typos, actionlint, zizmor, hadolint, gitleaks over the history (together +30 s) |
-| CI: Tests | every push | ~2 min | the suite above on Python 3.13 and 3.14, Python coverage floor |
+| CI: Tests | every push | ~2 min | the suite above on Python 3.13, 3.14 and 3.15, Python coverage floor |
 | CI: Docker image smoke test | after the three above | ~2 min | the image starts hardened, smoke matrix against live t.me, graceful stop |
 | CI: Image vulnerabilities | after the image | ~1 min | trivy: high and critical vulnerabilities with a fix |
 | CI: Integration | after the image | ~2 min | [integration tests](#integration-tests) |

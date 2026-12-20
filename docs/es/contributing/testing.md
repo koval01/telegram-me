@@ -267,7 +267,7 @@ archivo entero para que una comprobación pase.
 |---|---|---|---|
 | CI: Rust | cada push | ~3 min | fmt, clippy, cargo-deny y cargo-machete (+15 s), pruebas de Rust (HTML hostil), umbral de cobertura de Rust |
 | CI: Lint & types | cada push | ~4 min | ruff, mypy, import-linter, vulture, `uv audit`, typos, actionlint, zizmor, hadolint, gitleaks sobre el historial (en total +30 s) |
-| CI: Tests | cada push | ~2 min | la batería anterior en Python 3.13 y 3.14, umbral de cobertura de Python |
+| CI: Tests | cada push | ~2 min | la batería anterior en Python 3.13, 3.14 y 3.15, umbral de cobertura de Python |
 | CI: Docker image smoke test | tras los tres anteriores | ~2 min | la imagen arranca endurecida, matriz de humo contra t.me real, parada ordenada |
 | CI: Image vulnerabilities | tras la imagen | ~1 min | trivy: vulnerabilidades altas y críticas con corrección |
 | CI: Integration | tras la imagen | ~2 min | [pruebas de integración](#integration-tests) |

@@ -33,8 +33,8 @@ with all of them.
 
 ## What is inside
 
-- Python 3.14 on a [Docker Hardened Image](https://docs.docker.com/dhi/)
-  (`dhi.io/python:3.14-debian13`, Debian 13) and the locked dependencies in
+- Python 3.15 on a [Docker Hardened Image](https://docs.docker.com/dhi/)
+  (`dhi.io/python:3.15-debian13`, Debian 13) and the locked dependencies in
   `/app/.venv`, nothing else: no shell, no package manager, no compilers,
   no curl, no pip. `docker exec … sh` does not work; use `docker debug`
   (Docker Desktop) or read the logs.

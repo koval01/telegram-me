@@ -15,7 +15,7 @@ It serves REST `/v1` and GraphQL `/graphql`.
   their own instance; `docs/no-public-instance.md` (×3) explains why. Do not
   add a hosted instance, a deploy workflow or links to that domain back.
 
-- Python 3.13+ (the image runs 3.14), FastAPI on granian, Strawberry GraphQL,
+- Python 3.13+ (the image runs 3.15), FastAPI on granian, Strawberry GraphQL,
   Redis (Valkey in tests) as the shared cache, and a Rust extension that does
   the heavy work.
 - Apache-2.0. `NOTICE` carries the disclaimer that the project is not
@@ -177,9 +177,9 @@ Before you open a PR, everything below must pass:
   `uv run --only-group docs zensical build --clean --strict [-f zensical.es.toml | -f zensical.ru.toml]`
 - `uv run pre-commit run --all-files`
 
-The local venv is Python 3.13, but CI also tests 3.14. A warning that only
-3.14 raises fails CI and not your local run. To check one test file on 3.14
-without the app's conftest:
+The local venv is Python 3.13, but CI also tests 3.14 and 3.15. A warning
+that only a newer Python raises fails CI and not your local run. To check one
+test file on 3.14 (or 3.15) without the app's conftest:
 
 ```bash
 uv run --isolated --no-project --python 3.14 --with pytest python -X dev -m pytest -c /dev/null --noconftest -W error tests/unit/<file>.py
@@ -277,7 +277,7 @@ uv run --isolated --no-project --python 3.14 --with pytest python -X dev -m pyte
 
 - **Workflows:**
   - `ci.yml`: on PRs and pushes, and called by `release.yml`. Jobs: Rust;
-    Lint & types; Tests on Python 3.13 and 3.14 (20 min timeout); then the
+    Lint & types; Tests on Python 3.13, 3.14 and 3.15 (20 min timeout); then the
     Docker image smoke test, trivy and the integration tests (2 servers × 2
     workers with Valkey).
   - `guards.yml`: the API contract and coverage floors.

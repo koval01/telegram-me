@@ -258,7 +258,7 @@ uv run --no-project python scripts/smoke_matrix.py --base-url https://api.exampl
 |---|---|---|---|
 | CI: Rust | каждый push | ~3 мин | fmt, clippy, cargo-deny и cargo-machete (+15 с), тесты Rust (враждебный HTML), порог покрытия Rust |
 | CI: Lint & types | каждый push | ~4 мин | ruff, mypy, import-linter, vulture, `uv audit`, typos, actionlint, zizmor, hadolint, gitleaks по всей истории (вместе +30 с) |
-| CI: Tests | каждый push | ~2 мин | набор выше на Python 3.13 и 3.14, порог покрытия Python |
+| CI: Tests | каждый push | ~2 мин | набор выше на Python 3.13, 3.14 и 3.15, порог покрытия Python |
 | CI: Docker image smoke test | после трёх выше | ~2 мин | образ стартует в защищённом режиме, smoke-матрица на живом t.me, корректная остановка |
 | CI: Image vulnerabilities | после образа | ~1 мин | trivy: высокие и критические уязвимости с исправлением |
 | CI: Integration | после образа | ~2 мин | [интеграционные тесты](#integration-tests) |
