@@ -14,7 +14,7 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "fastapi>=0.161.1",
+    "fastapi>=0.168.0",
     "pydantic>=2.14.1",
     "pydantic-settings>=2.16.1",
     "pyreqwest>=0.15.0",
@@ -36,21 +36,21 @@ dev = [
     "fakeredis[lua]>=2.40.0",
     "granian[reload]>=2.8.10",
     "httpx2>=2.18.1",
-    "hypothesis>=6.170.9",
+    "hypothesis>=6.173.2",
     "import-linter>=2.15",
     "mypy>=2.4.0",
     "pre-commit>=4.7.0",
     "pytest>=9.1.1",
     "pytest-asyncio>=1.4.0",
     "pytest-cov>=7.1.0",
-    "ruff>=0.17.2",
+    "ruff>=0.17.7",
     "time-machine>=3.5.1",
     "typos>=1.51.1",
     "vulture>=2.16",
     "zizmor>=1.31.1",
 ]
 docs = [
-    "zensical>=0.0.71",
+    "zensical>=0.1.6",
 ]
 # Black-box tests of the built image (tests/integration): they
 # only talk HTTP and Docker, so they run without building the project.
