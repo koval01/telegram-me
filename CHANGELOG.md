@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Python 3.15 is supported: CI runs the test suite on 3.13, 3.14 and 3.15,
+  and the package declares it.
+
+### Changed
+
+- The image runs on Python 3.15 (`dhi.io/python:3.15-debian13`) instead of
+  3.14.
+
 ### Security
 
 - The image no longer carries the hardened base's pip, setuptools and wheel.

@@ -33,8 +33,8 @@ docker run -d --name telegram-me \
 
 ## Что внутри { #what-is-inside }
 
-- Python 3.14 на [Docker Hardened Image](https://docs.docker.com/dhi/)
-  (`dhi.io/python:3.14-debian13`, Debian 13) и зафиксированные зависимости в
+- Python 3.15 на [Docker Hardened Image](https://docs.docker.com/dhi/)
+  (`dhi.io/python:3.15-debian13`, Debian 13) и зафиксированные зависимости в
   `/app/.venv`, больше ничего: ни shell, ни пакетного менеджера, ни
   компиляторов, ни curl, ни pip. `docker exec … sh` не работает; используйте
   `docker debug` (Docker Desktop) или логи.

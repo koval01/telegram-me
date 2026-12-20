@@ -14,7 +14,7 @@ FROM rust:1.100-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288a
 # Build: locked Python dependencies, then the native Rust extension, then the
 # project. Each step is its own layer: Python-only changes do not recompile Rust.
 # ---------------------------------------------------------------------------
-FROM dhi.io/python:3.14-debian13-dev@sha256:6c2af1353f6bd40ca3f1fb07edd7bf95ce2c2bdaa87ea4de5cff61a9cd4d6c23 AS build
+FROM dhi.io/python:3.15-debian13-dev@sha256:40b5194d765b7b66a1cd67ba4e5cae5809fe93f79a0f20a7af30a0d3e6bf377c AS build
 COPY --from=uv /uv /usr/local/bin/uv
 COPY --from=rust /usr/local/cargo /usr/local/cargo
 COPY --from=rust /usr/local/rustup /usr/local/rustup
@@ -60,7 +60,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # under (scripts/build_docs.py). Its own stage: no Rust, and a docs change
 # rebuilds only this.
 # ---------------------------------------------------------------------------
-FROM dhi.io/python:3.14-debian13-dev@sha256:6c2af1353f6bd40ca3f1fb07edd7bf95ce2c2bdaa87ea4de5cff61a9cd4d6c23 AS docs
+FROM dhi.io/python:3.15-debian13-dev@sha256:40b5194d765b7b66a1cd67ba4e5cae5809fe93f79a0f20a7af30a0d3e6bf377c AS docs
 COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never \
@@ -84,7 +84,7 @@ RUN python scripts/build_docs.py --out site-instance
 # Python image: no shell, no package manager, no perl or util-linux, so
 # nothing here can run a RUN step. Security fixes arrive as new base digests.
 # ---------------------------------------------------------------------------
-FROM dhi.io/python:3.14-debian13@sha256:b1b0ac67beb776b470bbd163b2b686753f0ebeefe395f29aaed584fb1c270659 AS runtime
+FROM dhi.io/python:3.15-debian13@sha256:cc989e300600ba9c13b0f218b7caf0df422fff887fbc050071f392abfed90dbb AS runtime
 
 ARG VERSION=dev
 ARG REVISION=unknown
@@ -101,7 +101,7 @@ LABEL org.opencontainers.image.title="telegram-me" \
 # runs on its Python. Root for this step only: the app's USER comes below.
 USER 0
 RUN --mount=type=bind,source=scripts/remove_debian_packages.py,target=/tmp/remove_debian_packages.py \
-    ["/usr/bin/python3.14", "-I", "-B", "/tmp/remove_debian_packages.py", \
+    ["/usr/bin/python3.15", "-I", "-B", "/tmp/remove_debian_packages.py", \
      "python3-pip", "python3-pip-whl", "python3-setuptools", "python3-setuptools-whl", \
      "python3-wheel", "python3-wheel-whl"]
 

@@ -14,8 +14,8 @@ Prepara el proyecto como se describe en
    [Pruebas](testing.md)).
 5. Añade una entrada en **Unreleased** de `CHANGELOG.md` para los cambios
    visibles para los usuarios.
-6. Abre una pull request. La CI ejecuta lint, mypy, las pruebas en Python 3.13
-   y 3.14, construye la imagen y la somete a una prueba de humo contra t.me
+6. Abre una pull request. La CI ejecuta lint, mypy, las pruebas en Python 3.13,
+   3.14 y 3.15, construye la imagen y la somete a una prueba de humo contra t.me
    real.
 
 ## Estilo de código { #code-style }
