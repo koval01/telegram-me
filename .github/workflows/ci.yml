@@ -56,7 +56,7 @@ jobs:
           rustup toolchain install "$RUST_VERSION" --profile minimal \
             --component clippy,rustfmt,llvm-tools-preview
           rustup default "$RUST_VERSION"
-      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
           tool: cargo-llvm-cov,cargo-deny@${{ env.CARGO_DENY_VERSION }},cargo-machete@${{ env.CARGO_MACHETE_VERSION }}
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -258,7 +258,7 @@ jobs:
         with:
           name: image
           path: ${{ runner.temp }}
-      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
           tool: trivy@${{ env.TRIVY_VERSION }}
       # Fails on high and critical vulnerabilities that have a fix; the table
