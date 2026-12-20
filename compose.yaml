@@ -52,7 +52,7 @@ services:
       disable: true
 
   valkey:
-    image: valkey/valkey:9.1-alpine
+    image: valkey/valkey:9.2-alpine
     command:
       - valkey-server
       - --save
