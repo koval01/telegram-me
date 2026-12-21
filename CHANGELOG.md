@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.2.4] - 2026-12-21
+
+Python 3.15 is supported, and the image now runs on it
+(`dhi.io/python:3.15-debian13`). The image no longer carries the hardened
+base's pip, setuptools and wheel, which cleared three setuptools CVEs that
+Docker Scout reported against 2.2.3. Dependencies are updated, and the
+nightly checks close their own issue once they pass again. The `/v1` and
+GraphQL contracts and the settings are unchanged.
+
 ### Added
 
 - Python 3.15 is supported: CI runs the test suite on 3.13, 3.14 and 3.15,
@@ -15,6 +24,19 @@ All notable changes to this project are documented here. The format follows
 
 - The image runs on Python 3.15 (`dhi.io/python:3.15-debian13`) instead of
   3.14.
+- Dependencies updated within their current major versions: FastAPI 0.168,
+  Strawberry 0.345.3, httpx2 2.18.1, granian 2.8.10 at least, hypothesis,
+  ruff and zensical 0.1.6 in the Python lock; fancy-regex 0.21, getrandom
+  0.4.4, rand 0.10.5 and tokio 1.54.2 in the crate; uv 0.14.0 in the image
+  and `uv_build>=0.13.15`; Valkey 9.2 in `compose.yaml`; the pinned
+  `taiki-e/install-action` and `codeql-action`. The API contract is
+  unchanged.
+
+### Fixed
+
+- The nightly checks close the issue labelled `nightly` on their next green
+  run. Before, only a failure touched it, so an issue opened by a one-off
+  failure (t.me answering 404 for a post that exists, #293) stayed open.
 
 ### Security
 
@@ -577,7 +599,8 @@ working; see the upgrade guide for the few behaviour changes.
 
 Last release of the 1.x line.
 
-[Unreleased]: https://github.com/koval01/telegram-me/compare/v2.2.3...HEAD
+[Unreleased]: https://github.com/koval01/telegram-me/compare/v2.2.4...HEAD
+[2.2.4]: https://github.com/koval01/telegram-me/compare/v2.2.3...v2.2.4
 [2.2.3]: https://github.com/koval01/telegram-me/compare/v2.2.2...v2.2.3
 [2.2.2]: https://github.com/koval01/telegram-me/compare/v2.2.1...v2.2.2
 [2.2.1]: https://github.com/koval01/telegram-me/compare/v2.2.0...v2.2.1
