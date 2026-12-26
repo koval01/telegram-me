@@ -19,7 +19,7 @@ dependencies = [
     "pydantic>=2.14.1",
     "pydantic-settings>=2.16.1",
     "pyreqwest>=0.15.0",
-    "redis[hiredis]>=8.1.0",
+    "redis[hiredis]>=8.2.1",
     "telegram-me-native",
     "granian[pname,uvloop]>=2.8.10",
     "strawberry-graphql>=0.345.3",
